@@ -1,8 +1,11 @@
-from pytest import Item
+from game.item import Item
 
 
 class Player:
 
-    name: str
-    charges: int
-    items: list[Item]
+    def __init__(self, name: str):
+        self.name = name
+        self.charges = 3
+        self.inventory: list[Item] = []
+
+        self.turn_skipped = False
