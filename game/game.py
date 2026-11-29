@@ -3,6 +3,7 @@ from game.items import item_abilities
 from game.player import Player
 from game.shotgun import Shell
 from game.state import State
+from game.exceptions import GameOverError, DeadPlayerError, ItemNotOwnedError
 
 
 class Game:
@@ -32,11 +33,9 @@ class Game:
 
     def shoot_player(self, player: Player):
         if self.over:
-            # TODO: use a custom exception type, not Exception
-            raise Exception("game over")
+            raise GameOverError("game over")
         if not player.charges:
-            # TODO: use a custom exception type, not Exception
-            raise Exception("cannot shoot dead player")
+            raise DeadPlayerError("cannot shoot dead player")
 
         # Do the actual shooting part
         shell = self.shotgun.shells.pop()
@@ -58,11 +57,9 @@ class Game:
 
     def use_item(self, item: Item):
         if self.over:
-            # TODO: use a custom exception type, not Exception
-            raise Exception("game over")
+            raise GameOverError("game over")
         if item not in self.current_player.inventory:
-            # TODO: use a custom exception type, not Exception
-            raise Exception("you do not have this item")
+            raise ItemNotOwnedError("you do not have this item")
 
         # Find corresponding function and call it
         if item not in item_abilities:
