@@ -1,33 +1,64 @@
+import argparse
+
 import discord
 from discord.ext import commands
-
-bot = commands.Bot(intents=discord.Intents.all(), command_prefix=[])
-
-
-@bot.event
-async def on_ready():
-    pass
+from discord.ext import tasks
 
 
-@bot.event
-async def on_message(message: discord.Message):
-    if message.author.bot:
-        return
-    # message.channel.send("hello!")
+class Bot(commands.Bot):
+
+    # Subclass used to override setup_hook()
+
+    channel: discord.TextChannel
+
+    def __init__(self):
+        super().__init__(intents=discord.Intents.all(), command_prefix=[])
+
+        # Read bot token from token.txt. TODO: use dotenv instead
+        # https://pypi.org/project/python-dotenv/
+
+        with open("token.txt") as file:
+            self._token = file.read().strip()
+
+    async def setup_hook(self):
+        self.setup.start()
+
+    @tasks.loop(count=1)
+    async def setup(self):
+        await self.wait_until_ready()
+
+        # Sync command tree if -s or --sync provided
+
+        # The bot's commands could be desynced if it was previously run
+        # with different commands (e.g. different codebase). Users also
+        # need to restart their Discord client to see the updated
+        # commands
+
+        # tasks.loop() ensures this code runs once only, when the bot is
+        # first started up
+
+        parser = argparse.ArgumentParser()
+        parser.add_argument("-s", "--sync", action="store_true")
+        args = vars(parser.parse_args())
+        if args["sync"]:
+            await self.tree.sync()
+
+    def run(self):
+        super().run(self._token)
 
 
-@bot.tree.command(name="ping", description="Say hi to the bot.")
-async def ping(interaction: discord.Interaction, message: str):
-    await interaction.channel.send("hello! " + message)
+bot = Bot()
 
 
-@bot.tree.command(name="quit", description="Quit the bot.")
-async def close(interaction: discord.Interaction):
-    await interaction.channel.send("Bye")
+@bot.tree.command(name="ping", description="Say hello to this bot.")
+async def ping(interaction: discord.Interaction):
+    await interaction.response.send_message("Hello!")
+
+
+@bot.tree.command(name="quit", description="Stop running this bot.")
+async def quit(interaction: discord.Interaction):
+    await interaction.response.send_message(":koala:")
     await bot.close()
 
 
-if __name__ == "__main__":
-    with open("token.txt") as file:
-        token = file.read()
-    bot.run(token)
+bot.run()
