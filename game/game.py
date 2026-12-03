@@ -7,8 +7,8 @@ from game.state import State
 
 class Game:
 
-    def __init__(self):
-        self.state = State()
+    def __init__(self, players: list[Player]):
+        self.state = State(players)
 
     @property
     def players(self):

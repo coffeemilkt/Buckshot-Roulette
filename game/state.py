@@ -8,9 +8,8 @@ from game.turns import TurnManager
 
 class State:
 
-    def __init__(self):
-        self.players = [Player("P1"), Player("P2")]
-        # TODO: use real discord usernames instead of hard-coding this
+    def __init__(self, players: list[Player]):
+        self.players = players
         self.turn_order = TurnManager(self.players)
         self.shotgun = Shotgun()
 
